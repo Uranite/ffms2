@@ -180,7 +180,6 @@ function Build-Libjxl {
     }
 }
 
-
 function Build-FFmpeg {
     param([string]$VsPath, [string]$MsysExe)
     
@@ -191,8 +190,8 @@ function Build-FFmpeg {
         Write-Host "[INFO] FFmpeg already compiled. Skipping..." -ForegroundColor Cyan
     }
     else {
-        if (Test-Path 'FFmpeg') { Push-Location FFmpeg; git checkout n8.1.2; git reset --hard; git clean -xfd; git pull; Pop-Location }
-        else { git clone --depth 1 -b n8.1.2 https://github.com/FFmpeg/FFmpeg.git }
+        if (Test-Path 'FFmpeg') { Push-Location FFmpeg; git reset --hard; git clean -xfd; git pull; Pop-Location }
+        else { git clone --depth 1 -b master https://github.com/FFmpeg/FFmpeg.git }
         Push-Location FFmpeg
         Invoke-Step "Building FFmpeg" {
             $bashScript = @'
@@ -206,7 +205,7 @@ sed -i 's/test "$cc_type" != "$ld_type" && die "LTO requires same compiler and l
 # sed -i 's/-L\*) \[ "$_flags_type" = "link" \] && echo -libpath:${flag#-L} ;;/-L*) [ "$_flags_type" = "link" ] \&\& echo -libpath:${flag#-L} ;; -I*) [ "$_flags_type" = "link" ] || echo $flag ;;/g' configure
 # Don't treat lld-link warnings as link failure 🤤
 sed -i "s/grep -qE 'LNK4044|lld-link: warning: ignoring unknown argument'/false/" configure
-sed -i 's/echo zlib.lib ;;/echo zs.lib ;;/' configure
+sed -i 's/echo ${zlib_msvc_lib:-zlib.lib} ;;/echo zs.lib ;;/' configure
 ./configure \
     --prefix="$UNIX_PREFIX" \
     --cc="clang-cl" \
@@ -233,7 +232,14 @@ sed -i 's/echo zlib.lib ;;/echo zs.lib ;;/' configure
     --disable-autodetect \
     --disable-debug \
     --disable-decoders \
-    --enable-decoder=aasc,agm,aic,alias_pix,amv,anm,ansi,apng,apv,arbc,argo,asv1,asv2,aura,aura2,avrn,avrp,avs,avui,bethsoftvid,bfi,bintext,bitpacked,bmp,bmv_video,brender_pix,c93,cavs,cdgraphics,cdtoons,cdxl,cfhd,cinepak,clearvideo,cljr,cllc,cpia,cri,cscd,cyuv,dds,dfa,dirac,dnxhd,dpx,dsicinvideo,dvvideo,dxa,dxtory,dxv,escape124,escape130,exr,ffv1,ffvhuff,fic,fits,flashsv,flashsv2,flic,fmvc,fraps,frwu,g2m,gdv,gem,gif,h261,h263,h263i,h263p,h264,hap,hdr,hevc,hq_hqa,hqx,huffyuv,hymt,idcin,idf,iff_ilbm,imm4,imm5,indeo2,indeo3,indeo4,indeo5,ipu,jpeg2000,jpegls,jv,kgv1,kmvc,lagarith,lead,loco,lscr,m101,magicyuv,mdec,media100,mimic,mjpeg,mjpegb,mmvideo,mobiclip,motionpixels,mpeg1video,mpeg2video,mpeg4,msa1,mscc,msmpeg4v1,msmpeg4v2,msmpeg4v3,msp2,msrle,mss1,mss2,msvideo1,mszh,mts2,mv30,mvc1,mvc2,mvdv,mvha,mwsc,mxpeg,notchlc,nuv,paf_video,pam,pbm,pcx,pdv,pfm,pgm,pgmyuv,pgx,phm,photocd,pictor,pixlet,png,ppm,prores,prores_raw,prosumer,psd,ptx,qdraw,qoi,qpeg,qtrle,r10k,r210,rasc,rawvideo,rl2,roq,roq_dpcm,rpza,rscc,rtv1,rv10,rv20,rv30,rv40,rv60,sanm,scpr,screenpresso,sga,sgi,sgirle,sheervideo,simbiosis_imx,smc,smvjpeg,snow,sp5x,speedhq,srgc,sunrast,svq1,svq3,targa,targa_y216,tdsc,theora,thp,tiertexseqvideo,tiff,tmv,truemotion1,truemotion2,truemotion2rt,tscc,tscc2,txd,ulti,utvideo,v210,v210x,vb,vble,vbn,vc1,vc1image,vcr1,vmdvideo,vmix,vmnc,vnull,vp3,vp4,vp5,vp6,vp6a,vp6f,vp7,vp8,vp9,vqc,vvc,wbmp,wcmv,webp,webp_anim,wmv1,wmv2,wmv3,wmv3image,wnv1,wrapped_avframe,xan_wc3,xan_wc4,xbin,xbm,xface,xpm,xwd,y41p,ylc,yop,yuv4,zerocodec,zlib,zmbv,libdav1d,libjxl,libjxl_anim \
+    --enable-decoder=apng,bmp,dnxhd,dvvideo,ffv1,gif,h264,hevc,huffyuv,lagarith,libdav1d,libjxl,libjxl_anim,magicyuv,mjpeg,png,prores,rawvideo,tiff,utvideo,vc1,vp9,vvc,webp \
+    --disable-demuxers \
+    --enable-demuxer=apng,av1,data,dv,gif,h264,hevc,image2,ivf,jpegxl_anim,m4v,matroska,mjpeg,mov,mpegps,mpegts,mpegvideo,mxf,obu,vc1,vc1t,vvc,yuv4mpegpipe \
+    --disable-bsfs \
+    --disable-protocols \
+    --enable-protocol=file \
+    --disable-parsers \
+    --enable-parser=av1,dnxhd,ffv1,h264,hevc,mjpeg,prores,vc1,vp9,vvc \
     --disable-encoders \
     --disable-muxers \
     --disable-filters \
