@@ -68,11 +68,17 @@ if(FFMPEG_INCLUDE_DIR AND (FFMPEG_LIBRARY OR FFMPEG_LIBRARIES))
 else()
     find_package(PkgConfig QUIET)
     if(PKG_CONFIG_FOUND)
-        pkg_check_modules(FFMPEG QUIET libavformat libavcodec libswscale libavutil libswresample)
+        pkg_check_modules(FFMPEG QUIET IMPORTED_TARGET libavformat libavcodec libswscale libavutil libswresample)
     endif()
     if(NOT FFMPEG_FOUND)
         find_package(FFMPEG REQUIRED)
     endif()
+endif()
+
+if(TARGET PkgConfig::FFMPEG)
+    set(FFMPEG_LINK_LIBRARIES PkgConfig::FFMPEG)
+else()
+    set(FFMPEG_LINK_LIBRARIES ${FFMPEG_LIBRARIES})
 endif()
 
 file(GLOB CORE_SOURCES
@@ -110,7 +116,7 @@ endif()
 
 target_link_directories(ffms2 PUBLIC ${FFMPEG_LIBRARY_DIRS})
 
-target_link_libraries(ffms2 PUBLIC ZLIB::ZLIB PUBLIC ${FFMPEG_LIBRARIES})
+target_link_libraries(ffms2 PUBLIC ZLIB::ZLIB PUBLIC ${FFMPEG_LINK_LIBRARIES})
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_target_properties(ffms2 PROPERTIES CXX_VISIBILITY_PRESET hidden)
@@ -150,7 +156,7 @@ if(ENABLE_TOOLS)
 
     target_link_directories(ffmsindex PRIVATE ${FFMPEG_LIBRARY_DIRS})
     target_include_directories(ffmsindex PRIVATE ${FFMPEG_INCLUDE_DIRS})
-    target_link_libraries(ffmsindex PRIVATE ffms2 ${FFMPEG_LIBRARIES})
+    target_link_libraries(ffmsindex PRIVATE ffms2 ${FFMPEG_LINK_LIBRARIES})
 
     if(WIN32)
         target_link_options(ffmsindex PRIVATE -municode)
