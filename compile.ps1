@@ -3,7 +3,7 @@
 <#
 Script for compiling static ffms2 and its dependencies with Clang.
 This script compiles somewhat minimal FFmpeg only for video/image decode.
-The goal is to compile for FFVship and svt-av1.
+The goal is to compile for FFVship and svt-av1 forks with ffms2 integration.
 
 Dependencies:
 - Visual Studio C++ Build Tools (https://visualstudio.microsoft.com/visual-cpp-build-tools/)
@@ -152,7 +152,7 @@ function Build-Libjxl {
             }
             # We should probably make a PR for this to the libjxl repo lol
             $jxlCondition = 'if(NOT MSVC AND NOT APPLE AND NOT (WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang" AND NOT MINGW AND NOT MSYS))'
-            
+
             if (Test-Path "lib\jxl.cmake") {
                 (Get-Content "lib\jxl.cmake" -Raw) -replace 'if\(NOT MSVC AND NOT APPLE\)', $jxlCondition | Set-Content "lib\jxl.cmake" -NoNewline
             }
@@ -182,7 +182,7 @@ function Build-Libjxl {
 
 function Build-FFmpeg {
     param([string]$VsPath, [string]$MsysExe)
-    
+
     $env:INCLUDE = "$PREFIX\include;$env:INCLUDE"
     $env:LIB = "$PREFIX\lib;$env:LIB"
 
